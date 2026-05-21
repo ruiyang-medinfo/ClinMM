@@ -1,0 +1,9 @@
+openai
+anthropic
+python-dotenv
+pandas
+tqdm
+pillow
+lxml
+numpy
+scipy
