@@ -8,15 +8,15 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
 class PMCConverter:
-    
     def __init__(self):
         self.openai_client = openai.OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         self.anthropic_client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
-        
-        self.conversion_prompt = """You are a medical information extraction expert. 
-        You task is to convert a medical case report into a structured JSON format. 
-        
+
+        self.conversion_prompt = """You are a medical information extraction expert.
+        You task is to convert a medical case report into a structured JSON format.
+
         Return only the JSON result. Do not include explanations or additional comments.
 
 ---
@@ -75,10 +75,10 @@ Convert the original medical case report into the following JSON format:
 
 ### Case Presentation MUST NOT contain:
 
-1. Final Diagnosis: 
+1. Final Diagnosis:
 - Case presentation must absolutely not reveal the final diagnosis.
 
-2. Image Diagnostic Information: 
+2. Image Diagnostic Information:
 - Any information that can only be obtained through image analysis must not appear in the case presentation, including but not limited to:
    - Specific results of imaging examinations.
    - Pathological examination cell morphology and staining results.
@@ -95,13 +95,13 @@ Convert the original medical case report into the following JSON format:
 ### Physical Examination Field:
 Only write what examinations were performed, NOT the examination results.
 
-Acceptable Examples:  
+Acceptable Examples:
 - "Chest CT scan performed".
 - "Bone marrow biopsy conducted".
 - "Immunohistochemical staining performed".
 - "PET scan examination conducted".
 
-Not Allowed:  
+Not Allowed:
 - "CT showed bilateral lung lesions".
 - "Biopsy revealed malignant cells".
 - "Immunohistochemistry positive expression".
@@ -133,132 +133,117 @@ Must be strictly based on original text content, cannot add any content not in t
 
 {case_report}
 
---- 
+---
 
 ### Output
 
 Please return ONLY the JSON format result:"""
 
-
-
     def read_nxml_file(self, xml_path):
-        
         try:
             with open(xml_path, "r", encoding="utf-8") as f:
                 content = f.read()
-            
+
             if len(content) > 70000:
                 content = content[:70000] + "..."
-            
+
             return content
-        
+
         except Exception as e:
-            print(f"❌ Error Reading File {xml_path}: {e}")
-            
+            print(f"❌ Error reading file {xml_path}: {e}")
+
             return None
-          
-          
-          
+
     def convert_with_openai(self, case_report):
-        
         try:
             response = self.openai_client.chat.completions.create(
-                model="gpt-4.1-2025-04-14", 
+                model="gpt-4.1-2025-04-14",
                 messages=[
                     {"role": "user", "content": self.conversion_prompt.format(case_report=case_report)}
                 ],
-                temperature=0, 
+                temperature=0,
                 max_tokens=5000,
             )
-            
+
             result = response.choices[0].message.content.strip()
             return result, "SUCCESS"
-            
+
         except Exception as e:
-            print(f"❌ OpenAI API Error: {e}")
+            print(f"❌ OpenAI API error: {e}")
             return None, "API_ERROR"
 
-
-
     def convert_with_claude(self, case_report):
-        
         try:
             response = self.anthropic_client.messages.create(
                 model="claude-sonnet-4-20250514",
-                max_tokens=5000, 
+                max_tokens=5000,
                 temperature=0,
                 messages=[
                     {"role": "user", "content": self.conversion_prompt.format(case_report=case_report)}
                 ]
             )
-            
+
             result = response.content[0].text.strip()
             return result, "SUCCESS"
-                    
+
         except Exception as e:
-            print(f"❌ Claude API Error: {e}")
+            print(f"❌ Claude API error: {e}")
             return None, "API_ERROR"
-  
-  
-        
+
     def convert_single_case(self, xml_path):
-        
         case_name = xml_path.parent.name
-        
+
         case_content = self.read_nxml_file(xml_path)
-        
+
         if not case_content:
             return {
                 "case_name": case_name,
                 "status": "READ_ERROR",
-                "error": "Failed to Read NXML File"
+                "error": "Failed to read NXML file"
             }
-        
+
         #LLM
         data, status = self.convert_with_openai(case_content)
-        
+
         result = {
             "case_name": case_name,
             "status": status,
             "data": data if status == "SUCCESS" else None,
             "raw_response": data if status != "SUCCESS" else None
         }
-        
+
         return result
 
-
-
     def convert_by_specialty(self, validated_dir, specialty_name, output_dir="data/pmc_conversion"):
-        
         input_path = Path(validated_dir) / specialty_name
         output_path = Path(output_dir) / specialty_name
         output_path.mkdir(parents=True, exist_ok=True)
-        
+
         case_folders = [d for d in input_path.iterdir() if d.is_dir()]
-        
+
         if not case_folders:
-            print(f"❌ No File Found in {input_path}")
-            return {"Error": "No File Found"}
-        
-        print(f"Converting {len(case_folders)} {specialty_name} Case Reports...")
+            print(f"❌ No file found in {input_path}")
+            return {"Error": "No file found"}
+
+        print(f"Converting {len(case_folders)} {specialty_name} case reports...")
 
         for case_folder in tqdm(case_folders, desc=f"Converting {specialty_name}"):
             xml_files = list(case_folder.rglob("*.nxml"))
-            
+
             if not xml_files:
-                print(f"⚠️ No NXML File Found in {case_folder}")
+                print(f"⚠️ No NXML file found in {case_folder}")
                 continue
-            
+
             xml_path = xml_files[0]
-            
+
             result = self.convert_single_case(xml_path)
-            
+
             if result["status"] == "SUCCESS":
                 case_txt = output_path / f"{result['case_name']}.txt"
                 with open(case_txt, "w", encoding="utf-8") as f:
-                    f.write(result["data"]) 
-                                       
-                print(f"✅ Conversion Successful: {result['case_name']}")
-                
+                    f.write(result["data"])
+
+                print(f"✅ Conversion successful: {result['case_name']}")
+
             else:
-                print(f"❌ Conversion Failed: {result['case_name']} - {result['status']}")
+                print(f"❌ Conversion failed: {result['case_name']} - {result['status']}")
