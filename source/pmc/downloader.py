@@ -1,5 +1,5 @@
-import subprocess
 import shutil
+import subprocess
 from tqdm import tqdm
 from pathlib import Path
 
@@ -22,7 +22,7 @@ class PMCDownloader:
         success = False
 
         if self.wget_bin is None:
-            print("❌ wget not found. Please install wget or add it to PATH.")
+            print("wget not found. Please install wget or add it to PATH.")
             self._log_error(filename, specialty_name)
             return False
 
@@ -39,7 +39,7 @@ class PMCDownloader:
                     raise RuntimeError(f"Return code: {result.returncode}")
 
             except Exception as e:
-                print(f"❌ Attempt {attempt+1}/{self.retries} failed for {filename}. Error: {e}")
+                print(f"Attempt {attempt + 1}/{self.retries} failed for {filename}. Error: {e}")
 
         if not success:
             self._log_error(filename, specialty_name)
@@ -66,9 +66,9 @@ class PMCDownloader:
     def _log_success(self, filename, specialty_name):
         log_file = self.base_dir / specialty_name / "download_log.txt"
         with open(log_file, "a", encoding="utf-8") as f:
-            f.write(f"✅ Downloaded: {filename}\n")
+            f.write(f"Downloaded: {filename}\n")
 
     def _log_error(self, filename, specialty_name):
         error_file = self.base_dir / specialty_name / "error_log.txt"
         with open(error_file, "a", encoding="utf-8") as f:
-            f.write(f"❌ Failed: {filename}\n")
+            f.write(f"Failed: {filename}\n")

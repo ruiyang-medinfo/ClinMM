@@ -75,7 +75,7 @@ Return only the JSON result without additional explanations."""
             return content
 
         except Exception as e:
-            print(f"❌ Error reading file {xml_path}: {e}")
+            print(f"Error reading file {xml_path}: {e}")
 
             return None
 
@@ -87,7 +87,7 @@ Return only the JSON result without additional explanations."""
             return content
 
         except Exception as e:
-            print(f"❌ Error reading file {json_path}: {e}")
+            print(f"Error reading file {json_path}: {e}")
 
             return None
 
@@ -113,7 +113,7 @@ Return only the JSON result without additional explanations."""
             return True
 
         except Exception as e:
-            print(f"❌ Copy failed: {case_name} - {e}")
+            print(f"Copy failed: {case_name} - {e}")
             return False
 
     def evaluate_with_openai(self, original_xml, converted_json):
@@ -134,7 +134,7 @@ Return only the JSON result without additional explanations."""
             return result, "SUCCESS"
 
         except Exception as e:
-            print(f"❌ OpenAI API error: {e}")
+            print(f"OpenAI API error: {e}")
             return None, "ERROR"
 
     def evaluate_with_claude(self, original_xml, converted_json):
@@ -155,7 +155,7 @@ Return only the JSON result without additional explanations."""
             return result, "SUCCESS"
 
         except Exception as e:
-            print(f"❌ Claude API error: {e}")
+            print(f"Claude API error: {e}")
             return None, "ERROR"
 
     def evaluate_single_case(self, xml_path, json_path, case_name):
@@ -164,7 +164,6 @@ Return only the JSON result without additional explanations."""
 
         print(f"Evaluating case: {case_name}")
 
-        #LLM
         result, status = self.evaluate_with_claude(original_xml, converted_json)
 
         if status != "SUCCESS":
@@ -209,7 +208,7 @@ Return only the JSON result without additional explanations."""
         case_folders = [d for d in validated_path.iterdir() if d.is_dir()]
 
         if not case_folders:
-            print(f"❌ No folders found in {validated_path}")
+            print(f"No folders found in {validated_path}")
             return {"error": "No folders found"}
 
         print(f"Starting evaluation of {len(case_folders)} cases for {specialty_name}...")
@@ -225,14 +224,14 @@ Return only the JSON result without additional explanations."""
             xml_files = list(case_folder.rglob("*.nxml"))
 
             if not xml_files:
-                print(f"⚠️ No XML file found in {case_name}")
+                print(f"Warning: No XML file found in {case_name}")
                 continue
 
             xml_path = xml_files[0]
 
             json_path = converted_path / f"{case_name}.txt"
             if not json_path.exists():
-                print(f"⚠️ No converted JSON found for {case_name}")
+                print(f"Warning: No converted JSON found for {case_name}")
                 continue
 
             result = self.evaluate_single_case(xml_path, json_path, case_name)
@@ -243,17 +242,17 @@ Return only the JSON result without additional explanations."""
                     qualified_cases.append(case_name)
 
                     if self.copy_qualified_case(case_folder, output_path, case_name):
-                        print(f"✅ Qualified and copied: {case_name}")
+                        print(f"Qualified and copied: {case_name}")
                     else:
                         copy_errors += 1
-                        print(f"✅ Qualified (copy failed): {case_name}")
+                        print(f"Qualified (copy failed): {case_name}")
 
                 else:
                     not_qualified_cases.append(case_name)
-                    print(f"❌ Not qualified: {case_name}")
+                    print(f"Not qualified: {case_name}")
             else:
                 not_qualified_cases.append(case_name)
-                print(f"❌ Error: {case_name} - {result.get('error', 'Unknown error')}")
+                print(f"Error: {case_name} - {result.get('error', 'Unknown error')}")
 
         results_df = pd.DataFrame(results)
         results_csv = output_path / "control_res.csv"
@@ -265,12 +264,12 @@ Return only the JSON result without additional explanations."""
 
         print(f"\nControl complete for {specialty_name}:")
         print(f"Total cases: {total_cases}")
-        print(f"✅ Qualified: {qualified_count}")
-        print(f"❌ Not qualified: {not_qualified_count}")
+        print(f"Qualified: {qualified_count}")
+        print(f"Not qualified: {not_qualified_count}")
         print(f"Qualification rate: {qualified_count / total_cases * 100:.1f}%" if total_cases > 0 else "0%")
 
         if copy_errors > 0:
-            print(f"⚠️ Copy errors: {copy_errors}")
+            print(f"Warning: Copy errors: {copy_errors}")
 
         return {
             "specialty": specialty_name,

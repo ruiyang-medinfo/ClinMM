@@ -8,21 +8,17 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-
 def encode_image(image_path):
-
     try:
         with open(image_path, "rb") as f:
             return base64.b64encode(f.read()).decode("utf-8")
 
     except Exception as e:
-        print(f"Error Encoding {image_path}: {e}")
+        print(f"Error encoding {image_path}: {e}")
         return None
 
 
-
 def extract_last_tag(text, tag: str):
-
     if text is None:
         return None
 
@@ -34,16 +30,14 @@ def extract_last_tag(text, tag: str):
     return None
 
 
-
 def parse_xml(text):
-
     try:
         diagnostic_reasoning = extract_last_tag(text, "diagnostic_reasoning")
         final_diagnosis = extract_last_tag(text, "final_diagnosis")
 
         if not diagnostic_reasoning or not final_diagnosis:
             return {
-                "error": "Failed to Extract XML Tags",
+                "error": "Failed to extract XML tags",
                 "raw": text,
                 "diagnostic_reasoning": diagnostic_reasoning,
                 "final_diagnosis": final_diagnosis
@@ -55,24 +49,19 @@ def parse_xml(text):
         }
 
     except Exception as e:
-        return {"error": f"XML Parse Failed: {e}"}
-
+        return {"error": f"XML parse failed: {e}"}
 
 
 class LLMEvaluator:
-    
     def __init__(
-            self,
-            model_name,
-            reasoning_effort=None,
-            timeout=600,
-            max_retries=10,
-            max_tokens=4096
+        self,
+        model_name,
+        reasoning_effort=None,
+        timeout=600,
+        max_retries=10,
+        max_tokens=4096,
     ):
-        self.client = AsyncOpenAI(
-            api_key=os.getenv("OPENAI_API_KEY", "EMPTY"),
-            base_url=os.getenv("OPENAI_API_URL", "https://api.openai.com/v1"),
-        )
+        self.client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY", "EMPTY"))
         self.model = model_name
         self.reasoning_effort = reasoning_effort
         self.max_tokens = max_tokens
@@ -80,20 +69,18 @@ class LLMEvaluator:
         self.max_retries = max_retries
         self.timeout = timeout
 
-        print(f"initialize a Client {self.client} by 'reasoning_effort'= {self.reasoning_effort} and max_tokens= {self.max_tokens}")
-
-
+        print(f"Initialized client {self.client} with reasoning_effort={self.reasoning_effort} and max_tokens={self.max_tokens}")
 
     async def create_completion(self, messages, retry_count=0):
-
         try:
             response = await asyncio.wait_for(
-                    self.client.chat.completions.create(
+                self.client.chat.completions.create(
                     model=self.model,
                     messages=messages,
                     max_completion_tokens=self.max_tokens,
                     reasoning_effort=self.reasoning_effort,
-                ), timeout=self.timeout
+                ),
+                timeout=self.timeout,
             )
             return response
 
@@ -106,19 +93,16 @@ class LLMEvaluator:
             if (is_timeout or is_connection) and retry_count < self.max_retries:
                 wait_time = (retry_count + 1) * 10
 
-                print(f"⚠️ Error: {e}")
-                print(f"🔄 Retry {retry_count + 1}/{self.max_retries} after {wait_time}s...")
+                print(f"Warning: {e}")
+                print(f"Retry {retry_count + 1}/{self.max_retries} after {wait_time}s...")
                 await asyncio.sleep(wait_time)
 
                 return await self.create_completion(messages, retry_count + 1)
 
             else:
-                raise e
-
-
+                raise
 
     async def run_multi_turn_evaluation(self, case_presentation, images, image_metadata):
-
         try:
             messages = [
                 {
@@ -212,14 +196,11 @@ class LLMEvaluator:
             }
 
         except Exception as e:
-            return {"error": f"Evaluation Failed: {e}"}
-
-
+            return {"error": f"Evaluation failed: {e}"}
 
     async def evaluate_case_with_loader(self, case_data):
-        
         if case_data is None:
-            return {"error": f"Failed to Load Case"}
+            return {"error": "Failed to load case"}
 
         return await self.run_multi_turn_evaluation(
             case_data["case_presentation"],

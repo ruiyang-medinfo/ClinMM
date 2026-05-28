@@ -1,7 +1,7 @@
 import shutil
+from PIL import Image
 from tqdm import tqdm
 from pathlib import Path
-from PIL import Image
 
 
 class PMCChecker:
@@ -56,20 +56,20 @@ class PMCChecker:
             return True
 
         except Exception as e:
-            print(f"❌ Copy failed: {source_folder.name}, error: {e}")
+            print(f"Copy failed: {source_folder.name}, error: {e}")
             return False
 
     def check_by_specialty(self, extracted_dir, specialty_name):
         extracted_path = Path(extracted_dir) / specialty_name
         high_dir = self.output_base_dir / specialty_name / "high_resolution"
-        low_dir  = self.output_base_dir / specialty_name / "low_resolution"
+        low_dir = self.output_base_dir / specialty_name / "low_resolution"
         high_dir.mkdir(parents=True, exist_ok=True)
         low_dir.mkdir(parents=True, exist_ok=True)
 
         folders = [d for d in extracted_path.iterdir() if d.is_dir()]
 
         if not folders:
-            print(f"❌ No folders found in {extracted_path}.")
+            print(f"No folders found in {extracted_path}.")
             return []
 
         kept_high = []
@@ -122,10 +122,10 @@ class PMCChecker:
 
         print(f"\nCheck complete for {specialty_name}:")
         print(f"Total cases: {total_processed}")
-        print(f" ✅ Kept: {total_kept}")
+        print(f"Kept: {total_kept}")
         print(f"    - High resolution: {len(kept_high)}")
         print(f"    - Low resolution: {len(kept_low)}")
-        print(f"  ❌ Excluded: {total_excluded}")
+        print(f"Excluded: {total_excluded}")
         print(f"    - Has videos: {excluded_has_videos}")
         print(f"    - No images: {excluded_no_images}")
 
@@ -140,9 +140,9 @@ class PMCChecker:
     def _log_kept(self, name, bucket, specialty_name, stats):
         log_file = self.output_base_dir / specialty_name / f"check_{bucket}.txt"
         with open(log_file, "a", encoding="utf-8") as f:
-            f.write(f"✅ {bucket}: {name} ({stats['image_count']} images)\n")
+            f.write(f"Kept {bucket}: {name} ({stats['image_count']} images)\n")
 
     def _log_excluded(self, name, reason, specialty_name, stats):
         log_file = self.output_base_dir / specialty_name / "check_excluded.txt"
         with open(log_file, "a", encoding="utf-8") as f:
-            f.write(f"❌ Excluded: {name} (reason: {reason})\n")
+            f.write(f"Excluded: {name} (reason: {reason})\n")

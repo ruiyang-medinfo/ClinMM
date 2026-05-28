@@ -8,11 +8,11 @@ Examples:
 
 from __future__ import annotations
 
-import argparse
 import sys
+import argparse
+import pandas as pd
 from pathlib import Path
 from typing import Callable
-import pandas as pd
 from dotenv import load_dotenv
 
 
@@ -290,7 +290,7 @@ def main() -> int:
             except Exception as exc:
                 message = str(exc)
                 failures.append((step, specialty, message))
-                print(f"ERROR: {message}")
+                print(f"Error: {message}")
                 if args.fail_fast:
                     raise
 

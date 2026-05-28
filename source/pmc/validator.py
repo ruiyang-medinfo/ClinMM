@@ -55,7 +55,7 @@ Please respond with only: "DIAGNOSTIC_SUITABLE" or "NOT_DIAGNOSTIC_SUITABLE"
             return content
 
         except Exception as e:
-            print(f"❌ Error reading file {xml_path}: {e}")
+            print(f"Error reading file {xml_path}: {e}")
 
             return None
 
@@ -78,11 +78,11 @@ Please respond with only: "DIAGNOSTIC_SUITABLE" or "NOT_DIAGNOSTIC_SUITABLE"
             elif "NOT_DIAGNOSTIC_SUITABLE" in result:
                 return "NOT_DIAGNOSTIC_SUITABLE"
             else:
-                print(f"⚠️ Unexpected OpenAI response: {result}")
+                print(f"Warning: Unexpected OpenAI response: {result}")
                 return "ERROR"
 
         except Exception as e:
-            print(f"❌ OpenAI API error: {e}")
+            print(f"OpenAI API error: {e}")
             return "ERROR"
 
     def validate_with_claude(self, case_report):
@@ -104,11 +104,11 @@ Please respond with only: "DIAGNOSTIC_SUITABLE" or "NOT_DIAGNOSTIC_SUITABLE"
             elif "NOT_DIAGNOSTIC_SUITABLE" in result:
                 return "NOT_DIAGNOSTIC_SUITABLE"
             else:
-                print(f"⚠️ Unexpected Claude response: {result}")
+                print(f"Warning: Unexpected Claude response: {result}")
                 return "ERROR"
 
         except Exception as e:
-            print(f"❌ Claude API error: {e}")
+            print(f"Claude API error: {e}")
             return "ERROR"
 
     def validate_single_case(self, xml_path):
@@ -138,15 +138,15 @@ Please respond with only: "DIAGNOSTIC_SUITABLE" or "NOT_DIAGNOSTIC_SUITABLE"
 
         if both_agree:
             final_decision = "ACCEPTED"
-            reason = "Both LLMs Agree: DIAGNOSTIC_SUITABLE"
+            reason = "Both LLMs agree: DIAGNOSTIC_SUITABLE"
 
         elif openai_result == "ERROR" or claude_result == "ERROR":
             final_decision = "REJECTED"
-            reason = "Output error!"
+            reason = "Output error"
 
         else:
             final_decision = "REJECTED"
-            reason = f"LLMs Disagree: OpenAI={openai_result}, Claude={claude_result}"
+            reason = f"LLMs disagree: OpenAI={openai_result}, Claude={claude_result}"
 
         return {
             "case_name": case_name,
@@ -165,7 +165,7 @@ Please respond with only: "DIAGNOSTIC_SUITABLE" or "NOT_DIAGNOSTIC_SUITABLE"
         case_folders = [d for d in input_path.iterdir() if d.is_dir()]
 
         if not case_folders:
-            print(f"❌ No folders found in {input_path}.")
+            print(f"No folders found in {input_path}.")
             return {"Error": "No folders found."}
 
         print(f"Starting validation of {len(case_folders)} cases for {specialty_name}.")
@@ -179,7 +179,7 @@ Please respond with only: "DIAGNOSTIC_SUITABLE" or "NOT_DIAGNOSTIC_SUITABLE"
             xml_files = list(case_folder.rglob("*.nxml"))
 
             if not xml_files:
-                print(f"⚠️ No NXML file found in {case_folder}.")
+                print(f"Warning: No NXML file found in {case_folder}.")
                 continue
 
             xml_path = xml_files[0]
@@ -195,12 +195,12 @@ Please respond with only: "DIAGNOSTIC_SUITABLE" or "NOT_DIAGNOSTIC_SUITABLE"
                         shutil.rmtree(dest_folder)
                     shutil.copytree(case_folder, dest_folder)
                     accepted_cases.append(result["case_name"])
-                    print(f"✅ Accepted: {result['case_name']}")
+                    print(f"Accepted: {result['case_name']}")
                 except Exception as e:
-                    print(f"⚠️ Error copying {case_folder}: {e}")
+                    print(f"Warning: Error copying {case_folder}: {e}")
             else:
                 rejected_cases.append(result["case_name"])
-                print(f"❌ Rejected: {result['case_name']} - {result['reason']}")
+                print(f"Rejected: {result['case_name']} - {result['reason']}")
 
         results_df = pd.DataFrame(results)
         results_csv = output_path / "validation_res.csv"
@@ -208,8 +208,8 @@ Please respond with only: "DIAGNOSTIC_SUITABLE" or "NOT_DIAGNOSTIC_SUITABLE"
 
         print(f"\nValidation complete for {specialty_name}:")
         print(f"Total cases: {len(results)}")
-        print(f"✅ Accepted: {len(accepted_cases)}")
-        print(f"❌ Rejected: {len(rejected_cases)}")
+        print(f"Accepted: {len(accepted_cases)}")
+        print(f"Rejected: {len(rejected_cases)}")
         print(f"Acceptance rate: {len(accepted_cases) / len(results) * 100:.1f}%" if results else "0%")
 
         return {

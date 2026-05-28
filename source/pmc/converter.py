@@ -150,7 +150,7 @@ Please return ONLY the JSON format result:"""
             return content
 
         except Exception as e:
-            print(f"❌ Error reading file {xml_path}: {e}")
+            print(f"Error reading file {xml_path}: {e}")
 
             return None
 
@@ -169,7 +169,7 @@ Please return ONLY the JSON format result:"""
             return result, "SUCCESS"
 
         except Exception as e:
-            print(f"❌ OpenAI API error: {e}")
+            print(f"OpenAI API error: {e}")
             return None, "API_ERROR"
 
     def convert_with_claude(self, case_report):
@@ -187,7 +187,7 @@ Please return ONLY the JSON format result:"""
             return result, "SUCCESS"
 
         except Exception as e:
-            print(f"❌ Claude API error: {e}")
+            print(f"Claude API error: {e}")
             return None, "API_ERROR"
 
     def convert_single_case(self, xml_path):
@@ -202,7 +202,6 @@ Please return ONLY the JSON format result:"""
                 "error": "Failed to read NXML file"
             }
 
-        #LLM
         data, status = self.convert_with_openai(case_content)
 
         result = {
@@ -222,7 +221,7 @@ Please return ONLY the JSON format result:"""
         case_folders = [d for d in input_path.iterdir() if d.is_dir()]
 
         if not case_folders:
-            print(f"❌ No file found in {input_path}")
+            print(f"No file found in {input_path}")
             return {"Error": "No file found"}
 
         print(f"Converting {len(case_folders)} {specialty_name} case reports...")
@@ -231,7 +230,7 @@ Please return ONLY the JSON format result:"""
             xml_files = list(case_folder.rglob("*.nxml"))
 
             if not xml_files:
-                print(f"⚠️ No NXML file found in {case_folder}")
+                print(f"Warning: No NXML file found in {case_folder}")
                 continue
 
             xml_path = xml_files[0]
@@ -243,7 +242,7 @@ Please return ONLY the JSON format result:"""
                 with open(case_txt, "w", encoding="utf-8") as f:
                     f.write(result["data"])
 
-                print(f"✅ Conversion successful: {result['case_name']}")
+                print(f"Conversion successful: {result['case_name']}")
 
             else:
-                print(f"❌ Conversion failed: {result['case_name']} - {result['status']}")
+                print(f"Conversion failed: {result['case_name']} - {result['status']}")

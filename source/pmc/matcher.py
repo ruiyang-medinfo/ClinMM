@@ -20,7 +20,7 @@ def load_oa_list(oa_csv_path):
 
 def match_pmids_with_oa(pmid_list, oa_list):
     matched_data = oa_list[oa_list["PMID"].isin(pmid_list)].copy()
-    matched_data["ftp_url"] = "https://ftp.ncbi.nlm.nih.gov/pub/pmc/" + matched_data["File"]
+    matched_data["ftp_url"] = "https://ftp.ncbi.nlm.nih.gov/pub/pmc/deprecated/" + matched_data["File"]
     print(f"Match number: {len(matched_data)}")
 
     return matched_data

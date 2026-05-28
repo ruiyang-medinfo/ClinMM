@@ -1,6 +1,6 @@
 # Data and results
-data/
-res/
+/data/
+/res/
 
 # Secrets
 .env
