@@ -17,7 +17,6 @@ An atomic fact should be:
 3. Should be specific and factual (avoid vague statements)
 
 Examples of good atomic facts:
-- "Patient has bilateral vision loss"
 - "RPR test is positive"
 - "CSF shows pleocytosis"
 - "Fundus exam reveals vitritis"
@@ -42,8 +41,7 @@ MATCH_PROMPT = """You are a medical expert. Compare predicted atomic facts again
 Your tasks:
 1. Match facts that express the same clinical meaning.
 2. Allow N-to-M matching: multiple predicted facts may match one ground-truth fact, and one predicted fact may match multiple ground-truth facts.
-3. Identify hallucinated predicted facts: predicted facts that are factually incorrect, contradict the ground truth, confuse critical clinical details, or make unsupported clinical claims.
-4. Identify ground-truth facts not covered by the prediction.
+3. Identify hallucinated predicted facts: predicted facts that are factually incorrect, contradict the ground truth.
 
 Clinical matching rules:
 - Do not match facts if the specimen differs, such as serum vs CSF.
@@ -56,18 +54,20 @@ Important output rules:
 - Use IDs only. Do not copy fact text into the JSON.
 - Predicted IDs must come from the P-list.
 - Ground-truth IDs must come from the G-list.
-- A predicted ID must not be both matched and hallucinated.
+- Every unmatched predicted ID must appear in exactly one of: hallucinated_predicted_ids or non_hallucinated_unmatched_predicted_ids.
+- A predicted ID must not appear in both matched_pairs and either hallucinated_predicted_ids or non_hallucinated_unmatched_predicted_ids.
 
 Return only valid JSON in this exact format:
 {{
   "matched_pairs": [
     {{
+      "reasoning": "short explanation",
       "predicted_ids": [1],
-      "ground_truth_ids": [1, 2],
-      "reasoning": "short explanation"
+      "ground_truth_ids": [1, 2]
     }}
   ],
   "hallucinated_predicted_ids": [3],
+  "non_hallucinated_unmatched_predicted_ids": [5],
   "unmatched_ground_truth_ids": [4]
 }}
 
@@ -202,8 +202,19 @@ class ReasoningJudge:
         )
         hallucinated_ids -= matched_pred_ids
 
-        unmatched_pred_ids = pred_ids - matched_pred_ids
-        unclassified_pred_ids = unmatched_pred_ids - hallucinated_ids
+        non_hallucinated_unmatched_ids = self._clean_ids(
+            matching_result.get("non_hallucinated_unmatched_predicted_ids", []),
+            pred_ids,
+        )
+        non_hallucinated_unmatched_ids -= matched_pred_ids
+        non_hallucinated_unmatched_ids -= hallucinated_ids
+
+        unclassified_pred_ids = (
+            pred_ids
+            - matched_pred_ids
+            - hallucinated_ids
+            - non_hallucinated_unmatched_ids
+        )
         unmatched_gt_ids = gt_ids - matched_gt_ids
 
         fact_recall = len(matched_gt_ids) / gt_total if gt_total > 0 else 0
@@ -218,6 +229,7 @@ class ReasoningJudge:
                 "matched_predicted": len(matched_pred_ids),
                 "matched_ground_truth": len(matched_gt_ids),
                 "hallucinated_predicted": len(hallucinated_ids),
+                "non_hallucinated_unmatched_predicted": len(non_hallucinated_unmatched_ids),
                 "unclassified_predicted": len(unclassified_pred_ids),
                 "unmatched_ground_truth": len(unmatched_gt_ids),
                 "predicted_total": pred_total,
@@ -225,6 +237,7 @@ class ReasoningJudge:
                 "matched_predicted_ids": sorted(matched_pred_ids),
                 "matched_ground_truth_ids": sorted(matched_gt_ids),
                 "hallucinated_predicted_ids": sorted(hallucinated_ids),
+                "non_hallucinated_unmatched_predicted_ids": sorted(non_hallucinated_unmatched_ids),
                 "unclassified_predicted_ids": sorted(unclassified_pred_ids),
                 "unmatched_ground_truth_ids": sorted(unmatched_gt_ids),
             },
