@@ -27,12 +27,6 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The downloader uses `wget`. On macOS, install it if needed:
-
-```bash
-brew install wget
-```
-
 Create a local `.env` file from `.env.example` and add API keys:
 
 ```bash
@@ -46,14 +40,12 @@ ANTHROPIC_API_KEY=
 
 ## Minimal Test Data
 
-The repository includes a small test fixture under `tmp_test/` so that users can verify the pipeline without downloading or tracking the full benchmark data:
+The repository includes a small test fixture under `tmp_test/` so that users can verify the pipeline without downloading the full benchmark data:
 
 ```text
 tmp_test/data/pmid/pmid_internalmed.txt
 tmp_test/data/oa_list/oa_list.csv
 ```
-
-This fixture contains only a few Internal Medicine PMIDs and their corresponding PMCOA metadata rows. It is intended for testing the code path, not for benchmark-level evaluation.
 
 ## Data Pipeline
 
@@ -87,15 +79,6 @@ Run the minimal test fixture for real:
 python3 run_data_pipeline.py \
   --specialties internalmed \
   --steps all \
-  --data-dir tmp_test/data
-```
-
-Run only one step:
-
-```bash
-python3 run_data_pipeline.py \
-  --specialties internalmed \
-  --steps match \
   --data-dir tmp_test/data
 ```
 
