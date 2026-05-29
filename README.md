@@ -1,17 +1,8 @@
-# ClinMM-Bench
+# ClinMM-Bench: Toward Realistic Evaluation of Clinical Diagnostic Reasoning through Multimodal Evidence Synthesis
 
 ClinMM-Bench is a multi-turn multimodal clinical diagnostic reasoning benchmark built from PubMed Central Open Access (PMCOA) case reports. It evaluates how MLLMs synthesize progressively disclosed clinical information to arrive at a diagnosis and produce clinically grounded reasoning.
 
-The benchmark covers 8 medical specialties and contains more than 1,100 real-world clinical cases:
-
-- Dermatology
-- Emergency Medicine
-- Internal Medicine
-- Nephrology
-- Neurology
-- Oncology
-- Ophthalmology
-- Radiology
+The benchmark covers 8 medical specialties including Dermatology, Emergency Medicine, Internal Medicine, Nephrology, Neurology, Oncology, Ophthalmology, and Radiology, containing over 1,100 challenging real-world cases.
 
 ## Repository Structure
 
@@ -23,7 +14,7 @@ run_reasoning_eval.py         # Evaluate reasoning quality
 source/pmc/                   # PMCOA matching, download, extraction, inspection, validation, conversion, quality control
 source/eval/                  # Data loading, model evaluation, diagnosis judging, reasoning judging
 
-tmp_test/                     # Minimal test data tracked by git
+tmp_test/                     # Minimal test data
 ```
 
 ## Installation
