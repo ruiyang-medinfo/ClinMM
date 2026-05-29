@@ -107,7 +107,7 @@ def build_reasoning_cases(predicted, ground_truth, num_cases: int | None):
     return cases
 
 
-async def run_reasoning_eval(predicted, ground_truth, args, output_dir: Path):
+async def run_reasoning_eval(predicted, ground_truth, args, output_path: Path):
     cases = build_reasoning_cases(predicted, ground_truth, args.cases)
     if not cases:
         print("No overlapping cases between predicted and ground truth")
@@ -117,12 +117,11 @@ async def run_reasoning_eval(predicted, ground_truth, args, output_dir: Path):
         model=args.judge_model,
         max_concurrent=args.max_concurrent,
         max_retries=args.max_retries,
-        checkpoint_dir=output_dir,
+        checkpoint_dir=output_path.parent,
     )
     results = await evaluator.evaluate_all(cases, checkpoint_every=args.checkpoint_every)
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / "reasoning_results.json"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nReasoning evaluation results saved to {output_path}")
     return results
@@ -136,10 +135,10 @@ def resolve_eval_results_path(args, res_dir: Path) -> Path:
     return res_dir / args.specialty / "eval" / f"{args.model_name}.json"
 
 
-def resolve_output_dir(args, res_dir: Path, eval_results_path: Path) -> Path:
+def resolve_output_path(args, res_dir: Path, eval_results_path: Path) -> Path:
     if args.output_dir:
         return repo_path(args.output_dir)
-    return res_dir / args.specialty / "reasoning" / eval_results_path.stem
+    return res_dir / args.specialty / "reasoning" / eval_results_path.name
 
 
 def build_parser():
@@ -169,12 +168,12 @@ async def main():
     data_dir = repo_path(args.data_dir)
     res_dir = repo_path(args.res_dir)
     eval_results_path = resolve_eval_results_path(args, res_dir)
-    output_dir = resolve_output_dir(args, res_dir, eval_results_path)
+    output_path = resolve_output_path(args, res_dir, eval_results_path)
 
     eval_results = load_eval_results(eval_results_path)
     predicted = extract_predicted_reasoning(eval_results)
     ground_truth = load_ground_truth_reasoning(data_dir, args.specialty, args.resolution)
-    await run_reasoning_eval(predicted, ground_truth, args, output_dir)
+    await run_reasoning_eval(predicted, ground_truth, args, output_path)
 
 
 if __name__ == "__main__":

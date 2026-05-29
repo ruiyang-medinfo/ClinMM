@@ -42,10 +42,10 @@ def resolve_conversion_dir(args, data_dir: Path) -> Path:
     return data_dir / "pmc_conversion" / args.specialty / args.resolution
 
 
-def resolve_output_dir(args, res_dir: Path, eval_results_path: Path) -> Path:
+def resolve_output_path(args, res_dir: Path, eval_results_path: Path) -> Path:
     if args.output_dir:
         return repo_path(args.output_dir)
-    return res_dir / args.specialty / "diagnosis" / eval_results_path.stem
+    return res_dir / args.specialty / "diagnosis" / eval_results_path.name
 
 
 def require_path(path: Path, hint: str) -> None:
@@ -53,7 +53,7 @@ def require_path(path: Path, hint: str) -> None:
         raise FileNotFoundError(f"Missing {path}. {hint}")
 
 
-async def run_diagnosis_eval(args, eval_results_path: Path, conversion_dir: Path, output_dir: Path):
+async def run_diagnosis_eval(args, eval_results_path: Path, conversion_dir: Path, output_path: Path):
     require_path(eval_results_path, "Pass --eval-results or check --specialty/--model-name.")
     require_path(conversion_dir, "Run data conversion first.")
 
@@ -67,8 +67,7 @@ async def run_diagnosis_eval(args, eval_results_path: Path, conversion_dir: Path
 
     results = await judge.evaluate_diagnostic_accuracy(eval_results_path, conversion_dir)
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / "diagnosis_results.json"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"\nDiagnostic accuracy results saved to {output_path}")
@@ -103,9 +102,9 @@ async def main() -> None:
     res_dir = repo_path(args.res_dir)
     eval_results_path = resolve_eval_results_path(args, res_dir)
     conversion_dir = resolve_conversion_dir(args, data_dir)
-    output_dir = resolve_output_dir(args, res_dir, eval_results_path)
+    output_path = resolve_output_path(args, res_dir, eval_results_path)
 
-    await run_diagnosis_eval(args, eval_results_path, conversion_dir, output_dir)
+    await run_diagnosis_eval(args, eval_results_path, conversion_dir, output_path)
 
 
 if __name__ == "__main__":
