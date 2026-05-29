@@ -94,16 +94,6 @@ ClinMM-Bench uses a two-level evaluation framework.
 
 ### 1. Diagnosis Accuracy Evaluation
 
-Diagnosis evaluation compares the model-predicted final diagnosis with the ground-truth diagnosis. Multiple LLM judges are used to reduce single-judge bias.
-
-The diagnosis score has three levels:
-
-```text
-0 = incorrect or irrelevant diagnosis
-1 = partially correct diagnosis
-2 = completely correct diagnosis
-```
-
 Run diagnosis evaluation from saved model outputs:
 
 ```bash
@@ -112,21 +102,7 @@ python3 run_diagnosis_eval.py \
   --model-name gpt-5-medium
 ```
 
-By default, this reads:
-
-```text
-res/{specialty}/eval/{model_name}.json
-```
-
-and writes:
-
-```text
-res/{specialty}/diagnosis/{model_name}.json
-```
-
 ### 2. Reasoning Quality Evaluation
-
-Reasoning evaluation decomposes the model-generated image interpretation and diagnostic reasoning into atomic clinical facts. It then uses ID-based matching between predicted facts and ground-truth facts.
 
 The reasoning metrics are:
 
@@ -143,49 +119,6 @@ python3 run_reasoning_eval.py \
   --specialty internalmed \
   --model-name gpt-5-medium
 ```
-
-By default, this reads:
-
-```text
-res/{specialty}/eval/{model_name}.json
-```
-
-and writes:
-
-```text
-res/{specialty}/reasoning/{model_name}.json
-```
-
-## Expected Result Layout
-
-Model outputs and evaluation results are organized as:
-
-```text
-res/internalmed/eval/gpt-5-medium.json
-res/internalmed/diagnosis/gpt-5-medium.json
-res/internalmed/reasoning/gpt-5-medium.json
-```
-
-In general:
-
-```text
-res/{specialty}/eval/{model_name}.json        # Model multi-turn diagnostic outputs
-res/{specialty}/diagnosis/{model_name}.json   # Diagnosis accuracy evaluation
-res/{specialty}/reasoning/{model_name}.json   # Atomic fact reasoning evaluation
-```
-
-The `run_diagnosis_eval.py` and `run_reasoning_eval.py` scripts evaluate existing model outputs under `res/{specialty}/eval/`; they do not generate new model diagnostic conversations.
-
-## Tracked and Untracked Data
-
-The full benchmark data and model outputs are not tracked by git:
-
-```text
-/data/
-/res/
-```
-
-Only the minimal `tmp_test/` fixture is tracked so that users can test the pipeline after cloning the repository.
 
 ## Citation
 
