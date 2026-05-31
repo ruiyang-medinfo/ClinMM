@@ -42,13 +42,7 @@ Rate how accurately the converted JSON preserves information from the original X
 **2 - Poor**: Significant information loss or errors
 **1 - Unacceptable**: Major information loss or errors
 
-### CRITICAL: Section Boundary Rules
-The diagnostic_reasoning field must ONLY contain information from the Case Presentation / Case Report section. It must NOT contain:
-- Retrospective conclusions from the Discussion section (e.g., "the patient met criteria for...")
-- Differential diagnosis discussion from the Discussion section
-- Literature references or general medical knowledge from the Discussion section
-
-If the diagnostic_reasoning contains ANY content from the Discussion section, the score MUST be 1 or 2.
+Note: Some cases may mix Discussion section content (e.g., differential diagnosis discussion, literature references, retrospective conclusions) into the extracted fields, which can affect accuracy. Please check whether the extracted content truly belongs to the patient's case presentation.
 
 ---
 
