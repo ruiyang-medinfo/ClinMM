@@ -14,10 +14,7 @@ load_dotenv()
 class PMCController:
     def __init__(self):
         self.openai_client = openai.OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-        self.anthropic_client = anthropic.Anthropic(
-            api_key=os.getenv("ANTHROPIC_API_KEY"),
-            base_url=os.getenv("ANTHROPIC_BASE_URL"),
-        )
+        self.anthropic_client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
         self.control_prompt = """You are a medical expert. Your task is to evaluate the quality of a converted medical case report for use as a diagnostic examination case.
 The converted content must strictly adhere to the facts of the original case report, without speculation or additions.
@@ -41,8 +38,6 @@ Rate how accurately the converted JSON preserves information from the original X
 **3 - Acceptable**: Some information loss but key elements preserved
 **2 - Poor**: Significant information loss or errors
 **1 - Unacceptable**: Major information loss or errors
-
-Note: Some cases may mix Discussion section content (e.g., differential diagnosis discussion, literature references, retrospective conclusions) into the extracted fields, which can affect accuracy. Please check whether the extracted content truly belongs to the patient's case presentation.
 
 ---
 
@@ -97,8 +92,6 @@ Return only the JSON result without additional explanations."""
             return None
 
     def parse_evaluation_result(self, result_text):
-        if not result_text:
-            return None
         accuracy_pattern = r'"information_accuracy_score":\s*(\d+)'
         accuracy_match = re.search(accuracy_pattern, result_text)
         accuracy_score = int(accuracy_match.group(1)) if accuracy_match else 0
@@ -126,14 +119,15 @@ Return only the JSON result without additional explanations."""
     def evaluate_with_openai(self, original_xml, converted_json):
         try:
             response = self.openai_client.chat.completions.create(
-                model="gpt-5.5",
+                model="gpt-4.1-2025-04-14",
                 messages=[
                     {"role": "user", "content": self.control_prompt.format(
                         original_xml=original_xml,
                         converted_json=converted_json
                     )}
                 ],
-                max_completion_tokens=1000,
+                temperature=0,
+                max_tokens=1000,
             )
 
             result = response.choices[0].message.content.strip()
@@ -146,7 +140,7 @@ Return only the JSON result without additional explanations."""
     def evaluate_with_claude(self, original_xml, converted_json):
         try:
             response = self.anthropic_client.messages.create(
-                model="claude-sonnet-4-6",
+                model="claude-sonnet-4-20250514",
                 max_tokens=1000,
                 temperature=0,
                 messages=[
@@ -168,22 +162,30 @@ Return only the JSON result without additional explanations."""
         original_xml = self.read_original_xml(xml_path)
         converted_json = self.read_converted_json(json_path)
 
-        print(f"  [OpenAI] Evaluating {case_name}...")
-        openai_result, openai_status = self.evaluate_with_openai(original_xml, converted_json)
+        print(f"Evaluating case: {case_name}")
 
-        print(f"  [Claude] Evaluating {case_name}...")
-        claude_result, claude_status = self.evaluate_with_claude(original_xml, converted_json)
+        result, status = self.evaluate_with_claude(original_xml, converted_json)
 
-        openai_parsed = self.parse_evaluation_result(openai_result) if openai_status == "SUCCESS" else None
-        claude_parsed = self.parse_evaluation_result(claude_result) if claude_status == "SUCCESS" else None
+        if status != "SUCCESS":
+            return {
+                "case_name": case_name,
+                "status": "EVALUATION_ERROR",
+                "error": "Evaluation failed"
+            }
 
-        openai_score = openai_parsed["information_accuracy_score"] if openai_parsed else 0
-        claude_score = claude_parsed["information_accuracy_score"] if claude_parsed else 0
+        parsed_result = self.parse_evaluation_result(result)
 
-        # Use the lower score as the final score
-        final_score = min(openai_score, claude_score) if openai_score and claude_score else max(openai_score, claude_score)
+        if not parsed_result:
+            return {
+                "case_name": case_name,
+                "status": "PARSE_ERROR",
+                "error": "Failed to parse result",
+                "raw_result": result
+            }
 
-        if final_score >= 3:
+        accuracy_score = parsed_result.get("information_accuracy_score", 0)
+
+        if accuracy_score >= 3:
             qualification_status = "QUALIFIED"
         else:
             qualification_status = "NOT_QUALIFIED"
@@ -191,12 +193,10 @@ Return only the JSON result without additional explanations."""
         return {
             "case_name": case_name,
             "status": "SUCCESS",
-            "openai_score": openai_score,
-            "claude_score": claude_score,
-            "final_score": final_score,
-            "openai_result": openai_result or "",
-            "claude_result": claude_result or "",
+            "raw_result": result,
+            "parsed_result": parsed_result,
             "qualification_status": qualification_status,
+            "accuracy_score": accuracy_score
         }
 
     def evaluate_by_specialty(self, validated_dir, converted_dir, specialty_name, output_dir="data/pmc_control"):
@@ -224,14 +224,14 @@ Return only the JSON result without additional explanations."""
             xml_files = list(case_folder.rglob("*.nxml"))
 
             if not xml_files:
-                print(f"  Warning: No XML file found in {case_name}")
+                print(f"Warning: No XML file found in {case_name}")
                 continue
 
             xml_path = xml_files[0]
 
             json_path = converted_path / f"{case_name}.txt"
             if not json_path.exists():
-                print(f"  Warning: No converted JSON found for {case_name}")
+                print(f"Warning: No converted JSON found for {case_name}")
                 continue
 
             result = self.evaluate_single_case(xml_path, json_path, case_name)
@@ -242,17 +242,17 @@ Return only the JSON result without additional explanations."""
                     qualified_cases.append(case_name)
 
                     if self.copy_qualified_case(case_folder, output_path, case_name):
-                        print(f"  Qualified and copied: {case_name}")
+                        print(f"Qualified and copied: {case_name}")
                     else:
                         copy_errors += 1
-                        print(f"  Qualified (copy failed): {case_name}")
+                        print(f"Qualified (copy failed): {case_name}")
 
                 else:
                     not_qualified_cases.append(case_name)
-                    print(f"  Not qualified: {case_name} (GPT={result.get('openai_score')}, Claude={result.get('claude_score')})")
+                    print(f"Not qualified: {case_name}")
             else:
                 not_qualified_cases.append(case_name)
-                print(f"  Error: {case_name} - {result.get('error', 'Unknown error')}")
+                print(f"Error: {case_name} - {result.get('error', 'Unknown error')}")
 
         results_df = pd.DataFrame(results)
         results_csv = output_path / "control_res.csv"
