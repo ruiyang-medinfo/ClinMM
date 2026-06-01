@@ -1,4 +1,4 @@
-# ClinMM-Bench: Toward Realistic Evaluation of Clinical Diagnostic Reasoning through Multimodal Evidence Synthesis
+# Toward Realistic Evaluation of Clinical Diagnostic Reasoning through Multimodal Evidence Synthesis
 
 ClinMM-Bench is a multi-turn multimodal clinical diagnostic reasoning benchmark built from PubMed Central Open Access (PMCOA) case reports. It evaluates how MLLMs synthesize progressively disclosed clinical information to arrive at a diagnosis and produce clinically grounded reasoning.
 
