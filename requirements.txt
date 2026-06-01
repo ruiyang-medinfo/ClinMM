@@ -3,7 +3,5 @@ anthropic
 python-dotenv
 pandas
 tqdm
-pillow
+Pillow
 lxml
-numpy
-scipy
