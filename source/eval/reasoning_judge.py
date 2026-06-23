@@ -11,10 +11,10 @@ load_dotenv()
 
 EXTRACT_PROMPT = """You are a medical expert. Extract atomic facts from the diagnostic reasoning text.
 
-An atomic fact should be:
-1. A single, indivisible piece of medical information
-2. Contains one subject-predicate-object relationship
-3. Should be specific and factual (avoid vague statements)
+An atomic fact should:
+1. Be a single, indivisible piece of medical information
+2. Contain one subject-predicate-object relationship
+3. Be specific and factual (avoid vague statements)
 
 Examples of good atomic facts:
 - "RPR test is positive"
@@ -41,7 +41,7 @@ MATCH_PROMPT = """You are a medical expert. Compare predicted atomic facts again
 Tasks:
 1. Match facts that express the same clinical meaning.
 2. Allow N-to-M matching: multiple predicted facts may match one ground-truth fact, and one predicted fact may match multiple ground-truth facts.
-3. Identify hallucinated predicted facts: predicted facts that are factually incorrect, contradict the ground truth.
+3. Identify hallucinated predicted facts: predicted facts that are factually incorrect or contradict the ground truth.
 
 Clinical Matching Rules:
 - Do not match facts if the specimen differs, such as serum vs CSF.

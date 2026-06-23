@@ -33,7 +33,7 @@ class PMCValidator:
 1. Focuses on treatment outcomes, surgical techniques, or follow-up results;
 2. Reports adverse drug reactions or complication management;
 3. Consists of literature reviews, theoretical analyses, or opinion statements;
-4. Lacks diagnostic reasoning process with only simple case descriptions.
+4. Lacks a diagnostic reasoning process and contains only simple case descriptions.
 
 ### Case Report:
 

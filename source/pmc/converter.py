@@ -15,7 +15,7 @@ class PMCConverter:
         self.anthropic_client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
         self.conversion_prompt = """You are a medical information extraction expert.
-        You task is to convert a medical case report into a structured JSON format.
+        Your task is to convert a medical case report into a structured JSON format.
 
         Return only the JSON result. Do not include explanations or additional comments.
 
