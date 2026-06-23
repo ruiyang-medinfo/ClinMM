@@ -1,8 +1,8 @@
 # Toward Realistic Evaluation of Clinical Diagnostic Reasoning through Multimodal Evidence Synthesis
 
-We construct ClinMM-Bench, the largest multi-turn multimodal clinical diagnostic reasoning benchmark to date. It evaluates how MLLMs synthesize progressively disclosed clinical information to arrive at a diagnosis and produce clinically grounded reasoning.
+We construct ClinMM-Bench, the largest multi-turn multimodal clinical diagnostic reasoning benchmark to date. It evaluates how MLLMs synthesize progressively disclosed clinical information and images to arrive at a diagnosis and produce clinically grounded reasoning.
 
-ClinMM-Bench covers 8 medical specialties including Dermatology, Emergency Medicine, Internal Medicine, Nephrology, Neurology, Oncology, Ophthalmology, and Radiology, containing over 1,100 challenging real-world cases.
+ClinMM-Bench covers 8 medical specialties including Dermatology, Emergency Medicine, Internal Medicine, Nephrology, Neurology, Oncology, Ophthalmology, and Radiology, containing 1,089 challenging real-world cases.
 
 ## Repository Structure
 
