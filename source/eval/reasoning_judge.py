@@ -33,24 +33,24 @@ Return only valid JSON in this exact format:
   ]
 }}
 
-Diagnostic reasoning:
+Diagnostic Reasoning:
 {text}"""
 
 MATCH_PROMPT = """You are a medical expert. Compare predicted atomic facts against ground-truth atomic facts.
 
-Your tasks:
+Tasks:
 1. Match facts that express the same clinical meaning.
 2. Allow N-to-M matching: multiple predicted facts may match one ground-truth fact, and one predicted fact may match multiple ground-truth facts.
 3. Identify hallucinated predicted facts: predicted facts that are factually incorrect, contradict the ground truth.
 
-Clinical matching rules:
+Clinical Matching Rules:
 - Do not match facts if the specimen differs, such as serum vs CSF.
 - Do not match facts if the anatomical location or laterality differs.
 - Do not match positive findings with negative, suspected, or ruled-out findings.
 - Do not match causal or diagnostic relationships if the direction is different.
 - If an unmatched predicted fact is merely not covered by the ground truth but is not clearly wrong, do not label it as hallucinated.
 
-Important output rules:
+Important Output Rules:
 - Use IDs only. Do not copy fact text into the JSON.
 - Predicted IDs must come from the P-list.
 - Ground-truth IDs must come from the G-list.
@@ -71,10 +71,10 @@ Return only valid JSON in this exact format:
   "unmatched_ground_truth_ids": [4]
 }}
 
-Predicted facts:
+Predicted Facts:
 {predicted_facts}
 
-Ground-truth facts:
+Ground-Truth Facts:
 {ground_truth_facts}"""
 
 
