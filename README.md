@@ -120,4 +120,12 @@ python3 run_reasoning_eval.py \
 
 ## Citation
 
-Citation information will be added after the manuscript is publicly available.
+@misc{yang2026evaluatingmultiturnmultimodaldiagnostic,
+      title={Evaluating Multi-Turn Multimodal Diagnostic Reasoning on Challenging Real-World Clinical Cases}, 
+      author={Rui Yang and Weihao Xuan and Yi Lin and Zhuhan Bao and Jonathan Chong Kai Liew and Matthew Yu Heng Wong and Nicolás Lescano and Nikita R. Paripati and Emily Ling-Lin Pai and Jiarui Liu and Heli Qi and Heng-Jui Chang and Benny Kai Guo Loo and Huitao Li and Kunyu Yu and Yufan Wang and Chuan Hong and Shijian Lu and Douglas Teodoro and Naoto Yokoya and Ross Koppel and Mona Diab and Hua Xu and David W. Bates and Nan Liu and Yifan Peng},
+      year={2026},
+      eprint={2607.25933},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2607.25933}, 
+}
